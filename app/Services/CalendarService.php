@@ -103,7 +103,11 @@ class CalendarService {
             $timeLists = $skeleton['timeLists'];
             $appointments = $this->getAppointments($days[0] ?? Carbon::today(),$staffId) ?? collect();
 
-            return $this->buildSingleStaffCalendarData($days, $timeLists, $appointments, $staffId);
+            if(!is_null($staffId)){
+                return $this->buildSingleStaffCalendarData($days, $timeLists, $appointments, (int) $staffId);
+            }
+
+            return $this->buildCombinedCalendarData($days, $timeLists, $appointments);
     }
 
     public function buildSingleStaffCalendarData(array $days, array $timeLists,Collection $appointments, ?int $staffId = null) :array{
@@ -151,7 +155,61 @@ class CalendarService {
         return $calendarData;
         
     }
+    public function buildCombinedCalendarData(array $days, array $timeLists, Collection $appointments): array
+    {
+        $staff_s = Staff::all();
+        $combinedData = [];
 
+        $allStaffCalendars = [];
+        foreach($staff_s as $staff){
+            $allStaffCalendars[$staff->id] = $this->buildSingleStaffCalendarData(
+                $days,
+                $timeLists,
+                $appointments,
+                (int) $staff->id
+            );
+        }
+        foreach($days as $day){
+            $datekey = $day->format('Y-m-d');
+
+            foreach($timeLists as $timeList){
+                $slotStart = Carbon::parse($datekey .' '. $timeList);
+                $slotEnd = $slotStart->copy()->addMinutes(30);
+
+                $hasAvailableStaff = false;
+                $availableStaffIds = [];
+
+            foreach($staff_s as $staff){
+                $slot = $allStaffCalendars[$staff->id][$datekey][$timeList] ??null;
+                if($slot && ($slot['status'] ?? null) === '〇'){
+                    $hasAvailableStaff = true;
+                    $availableStaffIds[] = $staff->id;
+                }
+            }
+                if($slotStart->isPast()){
+                    $status = '過去';
+                    $isAvailable = false;
+                }elseif($hasAvailableStaff){
+                    $status = '〇';
+                    $isAvailable = true;
+                }else{
+                    $status = '✕';
+                    $isAvailable = false;
+            }
+            
+            
+            
+            $combinedData[$datekey][$timeList] = [
+                'slotStart' => $slotStart,
+                'slotEnd' => $slotEnd,
+                'status' => $status,
+                'isAvailable' => $isAvailable,
+                'availableStaffIds' => $availableStaffIds,
+            ];
+            }
+        }
+        return $combinedData;
+    }
     public function getAppointments($startDate, $selectedStaffId = null){
 
         if (!$startDate instanceof Carbon) {

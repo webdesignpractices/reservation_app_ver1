@@ -24,11 +24,10 @@
                         @foreach($days as $day)
 
                         @php
-
                             $datekey = $day->format('Y-m-d');
-                            $slot = $calendarData[$datekey][$timeList] ?? null;
-                            $status = $slot['status'] ?? '〇';
-                            $appointment = $slot['appointment'] ?? null;
+                            $cell = $calendarData[$datekey][$timeList] ?? null;
+                            $status = $cell['status'] ?? '✕';
+                            $appointment = $cell['appointment'] ?? null;
 
 
                         @endphp
@@ -47,7 +46,8 @@
                                         <br>{{ $appointment->staff->name ?? ' ' }}
                                         <br>{{ $appointment->memo ?? '備考なし'}}</span>
                             </div>
-                     
+                            @elseif($status === '✕')
+                            <span>✕</span>
                         </div>
                             @elseif($status === '過去')
                                 <div class="tooltip-container">
