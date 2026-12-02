@@ -8,6 +8,7 @@ use App\Http\Controllers\StaffController;
 use App\Http\Requests\StoreServiceRequest;
 use App\Http\Requests\StoreStaffRequest;
 use App\Http\Requests\StoreDatetimeRequest;
+use App\Enums\StaffStatus;
 use Illuminate\Support\Facades\Session;
 use App\Models\Appointment;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class AdminCalendarController extends Controller
 {
     public function index(Request $request ,CalendarService $calendarService){
         
-        $isAdmin = auth()->check() && auth()->user()->is_admin;
+        $isAdmin = auth('admin')->check() && auth('admin')->user()->is_admin;
 
         $skeleton = $calendarService->getCalendarSkeleton($request);
         $sessionData = $calendarService->getConditionsFromSession();
@@ -32,7 +33,18 @@ class AdminCalendarController extends Controller
         $skeleton['startDate'],
         $sessionData['selectedStaffId']);
 
-    
+        if($request->has('staff_id')){
+            
+            $rawStaffId = $request->query('staff_id');
+            $newStaffId = filled($rawStaffId) ? (int) $rawStaffId : null;
+            session(['selectedStaffId' => $newStaffId]);
+        }
+        $staff_s = Staff::where('status',StaffStatus::Active)->get();
+
+        $sessionData = $calendarService->getConditionsFromSession();
+        $staffId = $sessionData['selectedStaffId'] ?? null;
+        $calendarData = $calendarService->getReservedData($isAdmin, $staffId);
+
         return view('admin.menu.calendar',[
             'timeLists' => $skeleton['timeLists'],
             'days' => $skeleton['days'],
@@ -41,19 +53,13 @@ class AdminCalendarController extends Controller
             'isAdmin' => $skeleton['isAdmin'],
             'selectedServices' => $sessionData['selectedServices'],
             'selectedStaff' => $sessionData['selectedStaff'],            
-            'calendarData' => $calendarData,     
+            'calendarData' => $calendarData, 
+            'selectedStaffId' => $staffId,
+            'staff_s' => $staff_s,   
             ]);
 
     }
-    public function reserved(Request $request, CalendarService $calendarService){
-        $isAdmin = auth('admin')->check() && auth('admin')->user()->is_admin;
-        $sessionData = $calendarService->getConditionsFromSession();
-        $staffId = $sessionData['selectedaStaffId'] ?? null;
-        $calendarData = $calendarService->getReservedData($isAdmin, $staffId);
+    
 
-        return view('admin.menu.calendar',[
-            'calendarData' => $calendarData,            
-        ]);
-    }
 
 }

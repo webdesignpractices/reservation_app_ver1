@@ -1,6 +1,13 @@
 <x-admin.layout>
     <x-slot:title>予約カレンダー</x-slot:title>
 
+    <div>
+        <a href="{{route('admin.calendar.index')}}">全体</a>
+        @foreach($staff_s as $staff)
+        <a href="{{route('admin.calendar.index' ,['staff_id' => $staff->id])}}">
+        {{$staff->name}}</a>
+        @endforeach
+    </div>
     <div class = "navigation">
         <a href="?date={{$prevWeek}}">◀前の週</a>
         <a href="?date={{$nextWeek}}">次の週▶</a>

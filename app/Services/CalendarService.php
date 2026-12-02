@@ -186,7 +186,16 @@ class CalendarService {
                     $availableStaffIds[] = $staff->id;
                 }
             }
-                if($slotStart->isPast()){
+            $hasAppointment = $appointments->contains(function($appointment) use ($slotStart, $slotEnd){
+
+                    return $appointment->status !== 'cancelled'
+                    && $slotStart->lt($appointment->end_at)
+                    && $slotEnd->gt($appointment->start_at);
+            });    
+                if($hasAppointment){
+                    $status = '✕';
+                    $isAvailable = false;
+                }elseif($slotStart->isPast()){
                     $status = '過去';
                     $isAvailable = false;
                 }elseif($hasAvailableStaff){
@@ -195,7 +204,8 @@ class CalendarService {
                 }else{
                     $status = '✕';
                     $isAvailable = false;
-            }
+                }
+            
             
             
             
