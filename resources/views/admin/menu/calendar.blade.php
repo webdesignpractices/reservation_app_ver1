@@ -7,10 +7,19 @@
         <a href="{{route('admin.calendar.index' ,['staff_id' => $staff->id])}}">
         {{$staff->name}}</a>
         @endforeach
+        
     </div>
     <div class = "navigation">
-        <a href="?date={{$prevWeek}}">◀前の週</a>
-        <a href="?date={{$nextWeek}}">次の週▶</a>
+        @if($prevWeek)
+        <a href="{{route('admin.calendar.index',array_filter([
+        'date' => $prevWeek,
+        'staff_id' => $selectedStaffId ?? null,]))}}">◀前の週</a>
+        @endif
+        @if($nextWeek)
+        <a href="{{route('admin.calendar.index',array_filter([
+        'date' => $nextWeek,
+        'staff_id' => $selectedStaffId ?? null,]))}}">次の週▶</a>
+        @endif
     </div>
     <table>
         <thead>

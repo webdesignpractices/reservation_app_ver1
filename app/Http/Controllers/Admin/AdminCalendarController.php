@@ -37,7 +37,7 @@ class AdminCalendarController extends Controller
             
             $rawStaffId = $request->query('staff_id');
             $newStaffId = filled($rawStaffId) ? (int) $rawStaffId : null;
-            session(['selectedStaffId' => $newStaffId]);
+            session(['selected.staff_id' => $newStaffId]);
         }
         $staff_s = Staff::where('status',StaffStatus::Active)->get();
 
@@ -54,7 +54,7 @@ class AdminCalendarController extends Controller
             'selectedServices' => $sessionData['selectedServices'],
             'selectedStaff' => $sessionData['selectedStaff'],            
             'calendarData' => $calendarData, 
-            'selectedStaffId' => $staffId,
+            'selectedStaffId' => $sessionData['selectedStaff'],
             'staff_s' => $staff_s,   
             ]);
 
