@@ -1,16 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    @vite(['resources/css/app.css','resources/js/app.js'])
-    <title>Services</title>
-</head>
-<body>
-
-    <x-header />
-    <div class="container">
-        <div class="main">    
-            
+<x-layout>   
+    <x-slot:title>menus</x-slot:title>       
         <form action="{{route('menu.services.session')}}" method="post">
         @csrf
             @error('service_ids')
@@ -41,8 +30,4 @@
             <div  class="back_button">
             <a href="{{route('home')}}">ホームへ戻る</a>
             </div>
-            
-         
-    </div>
-</body>
-</html>
+</x-layout>
