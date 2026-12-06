@@ -49,7 +49,7 @@ class AuthController extends Controller
     }
 
     public function backHome(Request $request){
-            return view('home');
+            return view('home.home');
         }
     
 
