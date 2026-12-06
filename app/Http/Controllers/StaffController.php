@@ -20,6 +20,10 @@ class StaffController extends Controller
         return view('menu.staff',['staff_s' => $staff_s, 'selectedServices' => $selectedServices]);
     }
 
+    public function introduce(){
+        $staff_s = Staff::where('status',StaffStatus::Active)->get();
+        
+    }
     /**
      * Show the form for creating a new resource.
      */

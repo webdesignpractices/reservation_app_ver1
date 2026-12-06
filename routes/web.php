@@ -16,6 +16,8 @@ use App\Http\Controllers\Admin\AdminCreateReservationController;
 
 //home画面へ遷移
 Route::get('/home',[AuthController::class,'backHome'])->name('home');
+//homeでのスタイリスト紹介リンク
+Route::get('/home/staff',[StaffController::class, 'introduce'])->name('home.staff');
 //メニュー(service)画面表示
 Route::get('/menu/services',[ServiceController::class,'index'])->name('menu.services.index');
 //メニュー選択のsession保存
