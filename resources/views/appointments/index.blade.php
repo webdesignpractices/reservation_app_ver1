@@ -1,14 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    @vite(['resources/css/app.css','resources/js/app.js'])   
-    <title>日時選択</title>
-</head>
-<body>
-    <x-header />
-<div class="container">
-    <div class="main">
+<x-layout>
+<x-slot:title>日時選択</x-slot:title>  
+  
         @if(session('error'))
         <p class = error>{{session('error')}}</p>
         @endif        
@@ -131,6 +123,4 @@
         <a href="{{route('menu.staff.index')}}">戻る</a>
         </div>
 
-</div>    
-</body>
-</html>
+</x-layout>
