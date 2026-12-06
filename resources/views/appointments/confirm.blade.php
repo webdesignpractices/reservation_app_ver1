@@ -1,14 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    @vite(['resources/css/app.css','resources/js/app.js'])   
-    <title>予約確認</title>
-</head>
-<body>
-    <x-header />
-<div class="container">
-    <div class="main">
+<x-layout>
+<x-slot:title>確認画面</x-slot:title>
         <h1>選ばれているメニュー↓</h1>
         @foreach($selectedServices as $service)
 
@@ -35,7 +26,5 @@
         <div class="back_button">
         <a href="{{route('appointments.index')}}">戻る</a>
         </div>
-    </div>
-</div>    
-</body>
-</html>
+
+</x-layout>
