@@ -1,14 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    @vite(['resources/css/app.css','resources/js/app.js'])
-    <title>Services</title>
-</head>
-<body>
-    <x-header />
-<div class="container">
-    <div class="main">
+<x-layout>
+<x-slot:title>スタイリスト選択</x-slot:title>
+
         <h1>選ばれているメニュー↓</h1>
             @if(session('selected.service_ids'))
             @foreach($selectedServices as $service)
@@ -52,7 +44,4 @@
             <div class="back_button">
                 <a href="{{route('menu.services.index')}}">戻る</a>
             </div>
-    </div>  
-</div>
-</body>
-</html>
+</x-layout>
