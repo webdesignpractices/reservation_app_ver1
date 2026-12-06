@@ -1,6 +1,6 @@
 <x-layout>
 <x-slot:title>日時選択</x-slot:title>  
-  
+
         @if(session('error'))
         <p class = error>{{session('error')}}</p>
         @endif        
@@ -25,7 +25,7 @@
         <div class="staff-container">        
         
             <div>
-                <span>{{$selectedStaff->name}}</span>
+                <span>{{$selectedStaff->name}}</span><br>
                 <span>コメント：{{$selectedStaff->description}}</span>
             </div>
         </div>
