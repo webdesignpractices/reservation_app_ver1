@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Service;
-use App\Http\Requests\Admin\NewMenuCreate;
+use App\Http\Requests\Admin\NewMenuCreateRequest;
 
 class AdminMenuController extends Controller
 {
@@ -18,7 +18,7 @@ class AdminMenuController extends Controller
         return view('admin.menu.menu_create');
     }
 
-    public function store(NewMenuCreate $request){
+    public function store(NewMenuCreateRequest $request){
         $validated = $request->validated();
         Service::create($validated);
 
