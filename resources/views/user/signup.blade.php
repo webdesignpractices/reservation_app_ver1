@@ -1,13 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    @vite(['resources/css/app.css','resources/js/app.js'])
-    <title>Services</title>
-</head>
-<body>
-    <div class="container">
-    <div class="main"> 
+<x-layout>
+    <x-slot:title>サインアップ</x-slot:title>
         <form action="{{route('user.store')}}" method="post">  
             @csrf   
             <h1>新規登録</h1>
@@ -40,7 +32,5 @@
             </div>    
             <button type="submit">登録する</button>
         </form>
-    </div>  
-</div>
-</body>
-</html>
+
+</x-layout>
