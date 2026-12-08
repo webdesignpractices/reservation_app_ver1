@@ -65,4 +65,7 @@
             </div>
     </div>
     </form>
+    <div>
+        <a href="{{route('admin.dashboard')}}">戻る</a>
+    </div>
 </x-admin.layout>

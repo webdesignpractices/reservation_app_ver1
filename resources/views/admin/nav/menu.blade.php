@@ -27,6 +27,6 @@
         </form>
             
             <div  class="back_button">
-                <a href="{{route('admin.dashboard')}}">ホームへ戻る</a>
+                <a href="{{route('admin.dashboard')}}">戻る</a>
             </div>
 </x-admin.layout>
