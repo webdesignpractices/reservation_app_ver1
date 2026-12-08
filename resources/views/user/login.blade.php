@@ -1,13 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    @vite(['resources/css/app.css','resources/js/app.js'])
-    <title>ログイン</title>
-</head>
-<body>
-    <div class="container">
-    <div class="main"> 
+<x-layout> 
+    <x-slot:title>ログイン</x-slot:title>
         <form action="{{route('user.login.act')}}" method="post">  
             @csrf   
             @if(session('login_message'))   
@@ -31,6 +23,4 @@
         <div>
             <a href="{{route('user.signup')}}">会員登録がまだの方はこちら</a>
         </div>
-</div>
-</body>
-</html>
+</x-layout>

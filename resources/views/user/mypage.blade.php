@@ -1,12 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    @vite(['resources/css/app.css','resources/js/app.js'])
-    <title>マイページ</title>
-</head>
-<div class="container">
-    <div class="main"> 
+<x-layout>
+    <x-slot:title>マイページ</x-slot:title>
         <h1>↓予約一覧↓</h1>
         <ul>
             @forelse($user->appointments ?? [] as $appointment)
@@ -46,7 +39,5 @@
              @endforelse      
         </ul>
         <a href="{{route('home')}}" class="backHome">ホームへ</a>
-    </div>  
-</div>
-</body>
-</html>
+
+</x-layout>
