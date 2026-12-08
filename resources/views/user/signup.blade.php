@@ -11,7 +11,6 @@
              <p class="error">{{$message}}</p>
             @enderror 
             <div>
-                <label>メールアドレス</label>
                 <input type="email" name="email" value="{{old('email')}}">
             </div> 
             @error('email')
