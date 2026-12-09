@@ -111,3 +111,8 @@ button {
 textarea {
     border :black solid 1px;
 }
+#guest_input_box {
+    display :none;
+    display :flex;
+    flex-direction :column;
+}
