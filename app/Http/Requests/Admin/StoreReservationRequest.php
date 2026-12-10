@@ -24,7 +24,7 @@ class StoreReservationRequest extends FormRequest
     {
         return [
             'customer_type' => ['required', 'in:member,guest'],
-            'user_id'       => ['required_if:customer_type,member','nullable|exists:users,id'], // 会員ID（ゲストの場合はダミーIDやnull）
+            'user_id'       => ['required_if:customer_type,member','nullable' ,'exists:users,id'], // 会員ID（ゲストの場合はダミーIDやnull）
             'guest_name' => ['required_if:customer_type,guest', 'nullable', 'string','max:255'],
             'guest_tel' =>['required_if:customer_type,guest', 'nullable', 'string', 'max:30'],
             'staff_id'      => ['required', 'exists:staff,id'],
