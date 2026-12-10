@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreReservationRequest;
 use Illuminate\Http\Request;
 use App\Http\Requests\StoreServiceRequest;
 use App\Http\Requests\StoreStaffRequest;
@@ -32,17 +33,9 @@ class AdminCreateReservationController extends Controller
             'staff_s' => $staff_s,
             ]);
     }
-    public function store(Request $request){
+    public function store(StoreReservationRequest $request){
 
-    $validated = $request->validate([
-
-        'user_id'       => 'nullable|exists:users,id', // 会員ID（ゲストの場合はダミーIDやnull）
-        'staff_id'      => 'required|exists:staff,id',
-        'service_ids'   => 'required|array',
-        'service_ids.*' => 'exists:services,id',
-        'start_at'      => 'required|date',
-        'memo'          => 'nullable|string',
-    ]);
+    $validated = $request->validated();
 
 
         $startAt = Carbon::parse($validated['start_at']);
