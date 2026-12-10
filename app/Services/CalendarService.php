@@ -157,7 +157,7 @@ class CalendarService {
     }
     public function buildCombinedCalendarData(array $days, array $timeLists, Collection $appointments): array
     {
-        $staff_s = Staff::all();
+        $staff_s = Staff::where('status', StaffStatus::Active)->get();
         $combinedData = [];
 
         $allStaffCalendars = [];
@@ -180,7 +180,7 @@ class CalendarService {
                 $availableStaffIds = [];
 
             foreach($staff_s as $staff){
-                $slot = $allStaffCalendars[$staff->id][$datekey][$timeList] ??null;
+                $slot = $allStaffCalendars[$staff->id][$datekey][$timeList] ?? null;
                 if($slot && ($slot['status'] ?? null) === '〇'){
                     $hasAvailableStaff = true;
                     $availableStaffIds[] = $staff->id;
@@ -192,12 +192,15 @@ class CalendarService {
                     && $slotStart->lt($appointment->end_at)
                     && $slotEnd->gt($appointment->start_at);
             });    
-                if($hasAppointment){
-                    $status = '✕';
-                    $isAvailable = false;
-                }elseif($slotStart->isPast()){
-                    $status = '過去';
-                    $isAvailable = false;
+                if($slotStart->isPast()){
+                    if($hasAppointment){
+                        $status = '✕';
+                        $isAvailable = false;
+                    } else {
+                        $status = '過去';
+                        $isAvailable = false;
+                    }
+                    
                 }elseif($hasAvailableStaff){
                     $status = '〇';
                     $isAvailable = true;
@@ -205,9 +208,6 @@ class CalendarService {
                     $status = '✕';
                     $isAvailable = false;
                 }
-            
-            
-            
             
             $combinedData[$datekey][$timeList] = [
                 'slotStart' => $slotStart,
