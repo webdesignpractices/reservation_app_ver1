@@ -13,6 +13,8 @@ class Appointment extends Model
         'user_id',
         'staff_id',
         'staff_name',
+        'guest_name',
+        'guest_tel',
         'service_id',
         'start_at',
         'end_at',

@@ -14,9 +14,12 @@ return new class extends Migration
         Schema::create('appointments', function (Blueprint $table) {
             $table->id();
             //外部キー制約
-            $table->foreignId('user_id')->constrained();
+            $table->foreignId('user_id')->nullable()->constrained();
             $table->foreignId('staff_id')->constrained('staff');
             $table->foreignId('service_id')->constrained();
+            
+            $table->string('guest_name')->nullable();
+            $table->string('guest_tel')->nullable();
             
             //予約時間
             $table->dateTime('start_at');

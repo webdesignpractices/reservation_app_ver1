@@ -44,9 +44,11 @@ class AdminCreateReservationController extends Controller
         $staff = Staff::find($validated['staff_id']);
 
         $appointment = Appointment::create([
-            'user_id' => $validated['user_id'] ?? 999,
+            'user_id' => $validated['user_id'] ?? null,
             'staff_id' => $validated['staff_id'],
             'staff_name' => $staff->name,
+            'guest_name' => $validated['guest_name'] ?? null,
+            'guest_tel' => $validated['guest_tel'] ?? null,
             'start_at' => $startAt,
             'end_at' => $endAt,
             'memo' => $validated['memo'] ?? null,
