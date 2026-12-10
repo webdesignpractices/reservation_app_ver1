@@ -116,3 +116,12 @@ textarea {
     display :flex;
     flex-direction :column;
 }
+.is-hidden {
+    display: none;
+}
+#member_results {
+    border: 1px solid #ccc;
+}
+.member-result-item:hover {
+    background-color: #f3f4f6;
+}
