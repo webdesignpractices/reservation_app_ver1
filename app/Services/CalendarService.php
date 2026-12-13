@@ -2,6 +2,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Session;
+use App\Enums\StaffStatus;
 use App\Models\Appointment;
 use Illuminate\Http\Request;
 use App\Models\Service;
