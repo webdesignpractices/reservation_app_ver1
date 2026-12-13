@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Enums\StaffStatus;
 use App\Http\Requests\Admin\StoreReservationRequest;
 use Illuminate\Http\Request;
 use App\Http\Requests\StoreServiceRequest;
@@ -23,7 +24,7 @@ class AdminCreateReservationController extends Controller
 
         $services = Service::all();
         $users = User::all();
-        $staff_s = Staff::all();
+        $staff_s = Staff::where('status', StaffStatus::Active)->get();
 
         return view('admin.reservation.create_reservation',[
             'date' => $date, 
@@ -57,5 +58,17 @@ class AdminCreateReservationController extends Controller
         $appointment->services()->sync($validated['service_ids']);
 
         return redirect()->route('admin.calendar.index');
+    }
+
+    public function edit(Appointment $appointment){
+        $staff_s = Staff::where('status', StaffStatus::Active)->get();
+        $users = User::all();
+        $services = Service::all();
+
+        return view('admin.reservation.edit_reservation',
+        ['appointment' => $appointment, 
+        'staff_s' => $staff_s,
+        'users' => $users,
+        'services' => $services,]);
     }
 }

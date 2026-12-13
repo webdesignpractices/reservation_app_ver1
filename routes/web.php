@@ -96,4 +96,6 @@ Route::get('/admin/reservation/index',[AdminCalendarController::class ,'index'])
 Route::get('/admin/reservation/create', [AdminCreateReservationController::class ,'create'])->name('admin.create.reservation');
 //管理者による予約作成
 Route::post('/admin/reservation/store',[AdminCreateReservationController::class ,'store'])->name('admin.store.reservation');
+//管理者による予約編集
+Route::get('/admin/appointment/{appointment}/edit',[AdminCreateReservationController::class ,'edit'])->name('admin.edit.reservation');
 

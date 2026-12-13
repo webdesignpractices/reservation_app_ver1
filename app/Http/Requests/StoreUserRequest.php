@@ -30,4 +30,11 @@ class StoreUserRequest extends FormRequest
         ];
     }
 
+    public function messeges(){
+        return [
+            'password.required' => 'パスワードは必須項目です',
+            'password.min:8' => 'パスワードは8文字以上にしてください', 
+        ];
+    }
+
 }

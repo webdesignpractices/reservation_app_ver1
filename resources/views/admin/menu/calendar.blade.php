@@ -51,7 +51,7 @@
                             @if($status === '✕' && $appointment)
                         <div>
                             <div class="tooltip-container">
-                                    <a href="#">✕</a>
+                                    <a href="{{route('admin.edit.reservation',$appointment->id)}}">✕</a>
                                     <span class="tooltip-text">顧客：{{ $appointment->user->name ?? ' '}}様
                                         @foreach($appointment->services ?? [] as $service)                                            
                                         <br>{{ $service->name ?? ' '}}{{ $loop->last ? '' : ' , '}}
