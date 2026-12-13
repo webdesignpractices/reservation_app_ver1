@@ -4,7 +4,7 @@
         @if(session('error'))
         <p class = error>{{session('error')}}</p>
         @endif        
-        <h1>選ばれているメニュー↓</h1>
+        <h2>選ばれているメニュー↓</h2>
         @if(session('selected.service_ids'))
             @foreach($selectedServices as $service)
         <div class="menu-container">        
@@ -20,7 +20,7 @@
                 <p>メニューが選ばれていません</p>
             @endif
         
-        <h1>選ばれているスタイリスト↓</h1>
+        <h2>選ばれているスタイリスト↓</h2>
         @if(session('selected.staff_id'))
         <div class="staff-container">        
         
@@ -108,7 +108,7 @@
                                 </form>
                                     @else
                                     <div class="tooltip-container">
-                                    <span">〇</span>
+                                    <span>〇</span>
                                     <span class="tooltip-text">{{ $day->isoFormat('YYYY年MM月DD日') }}<br>開始:{{ $timeList }}</span>
                                 @endif            
                     </td>

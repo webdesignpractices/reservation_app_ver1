@@ -194,7 +194,7 @@ class CalendarService {
                     && $slotEnd->gt($appointment->start_at);
             });    
                 if($slotStart->isPast()){
-                    if($hasAppointment){
+                    if(empty($availableStaffId)){
                         $status = '✕';
                         $isAvailable = false;
                     } else {
