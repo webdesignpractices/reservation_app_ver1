@@ -36,13 +36,17 @@
 
         <div class="navigation">
             @if($prevWeek !== null)
-            <a href="?date={{ $prevWeek }}">◀ 前の週</a>
+            <a href="{{ route('appointments.index' ,array_filter([
+            'date' => $prevWeek,
+            'staff_id' => $selectedStaffId ?? null,])) }}">◀ 前の週</a>
             @else
             <span>◁ 前の週</span>
             @endif
             <span>{{ $days[0]->format('Y年m月') }}</span>
             @if($nextWeek !== null)
-            <a href="?date={{ $nextWeek }}">次の週 ▶</a>
+            <a href="{{ route('appointments.index' ,array_filter([
+            'date' => $nextWeek,
+            'staff_id' => $selectedStaffId ?? null,])) }}">次の週 ▶</a>
             @else
             <span>次の週 ▷</span>
             @endif
@@ -78,6 +82,10 @@
                                  <div class="tooltip-container">
                                     <span class="unavailable-mark">✕</span>
                                     <span class="tooltip-text">{{ $day->isoFormat('YYYY年MM月DD日') }}<br>開始:{{ $timeList }}</span>
+                                </div>
+                                @elseif($status === '✕')
+                                <div>
+                                    <span>✕</span>
                                 </div>
                                 @elseif($status === '過去')
                                 <div class="tooltip-container">

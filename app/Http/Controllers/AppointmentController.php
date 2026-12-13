@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
+use App\Enums\StaffStatus;
 use App\Http\Controllers\StaffController;
 use App\Http\Requests\StoreServiceRequest;
 use App\Http\Requests\StoreStaffRequest;
