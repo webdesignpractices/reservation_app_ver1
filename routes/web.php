@@ -98,4 +98,5 @@ Route::get('/admin/reservation/create', [AdminCreateReservationController::class
 Route::post('/admin/reservation/store',[AdminCreateReservationController::class ,'store'])->name('admin.store.reservation');
 //管理者による予約編集
 Route::get('/admin/appointment/{appointment}/edit',[AdminCreateReservationController::class ,'edit'])->name('admin.edit.reservation');
-
+//管理者による予約編集後アップデート
+Route::patch('/admin/appointment/{appointment}/update',[AdminCreateReservationController::class ,'update'])->name('admin.update.reservation');

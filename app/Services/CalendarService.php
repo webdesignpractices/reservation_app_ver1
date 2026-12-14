@@ -150,6 +150,8 @@ class CalendarService {
                     'status' => $status,
                     'isAvalable' => $isAvalable,
                     'appointment' => $existingAppointment,
+                    'appointment_id' => $existingAppointment?->id,
+                    'appointment_start_at' => $existingAppointment?->start_at,
                 ];
             }
         }
@@ -187,12 +189,15 @@ class CalendarService {
                     $availableStaffIds[] = $staff->id;
                 }
             }
-            $hasAppointment = $appointments->contains(function($appointment) use ($slotStart, $slotEnd){
-
-                    return $appointment->status !== 'cancelled'
+            $matchedAppointments = $appointments->filter(function ($appointment) use ($slotStart, $slotEnd){
+                return $appointment->status !== 'cancelled'
                     && $slotStart->lt($appointment->end_at)
                     && $slotEnd->gt($appointment->start_at);
-            });    
+            })->values();
+
+            $hasAppointment = $matchedAppointments->isNotEmpty();
+            $representativeAppointment = $matchedAppointments->first();
+
                 if($slotStart->isPast()){
                     if(empty($availableStaffId)){
                         $status = '✕';
@@ -216,6 +221,8 @@ class CalendarService {
                 'status' => $status,
                 'isAvailable' => $isAvailable,
                 'availableStaffIds' => $availableStaffIds,
+                'appointments' => $matchedAppointments,
+                'appointment' => $representativeAppointment,
             ];
             }
         }

@@ -41,17 +41,18 @@
 
                         @php
                             $datekey = $day->format('Y-m-d');
-                            $cell = $calendarData[$datekey][$timeList] ?? null;
-                            $status = $cell['status'] ?? '✕';
-                            $appointment = $cell['appointment'] ?? null;
-
-
+                            $slot = $calendarData[$datekey][$timeList] ?? null;
+                            $status = $slot['status'] ?? '✕';
+                            $appointment = $slot['appointment'] ?? null;
                         @endphp
+                        
                     <td>
-                            @if($status === '✕' && $appointment)
+                            @if($appointment)
                         <div>
                             <div class="tooltip-container">
-                                    <a href="{{route('admin.edit.reservation',$appointment->id)}}">✕</a>
+                                    <a href="{{route('admin.edit.reservation',[
+                                    'appointment' => $appointment->id])
+                                    }}">✕</a>
                                     <span class="tooltip-text">顧客：{{ $appointment->user->name ?? ' '}}様
                                         @foreach($appointment->services ?? [] as $service)                                            
                                         <br>{{ $service->name ?? ' '}}{{ $loop->last ? '' : ' , '}}

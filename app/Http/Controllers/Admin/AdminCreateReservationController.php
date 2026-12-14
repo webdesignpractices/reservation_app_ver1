@@ -22,6 +22,7 @@ class AdminCreateReservationController extends Controller
         $date = $request->input('date');
         $time = $request->input('time');
 
+
         $services = Service::all();
         $users = User::all();
         $staff_s = Staff::where('status', StaffStatus::Active)->get();
@@ -61,6 +62,7 @@ class AdminCreateReservationController extends Controller
     }
 
     public function edit(Appointment $appointment){
+
         $staff_s = Staff::where('status', StaffStatus::Active)->get();
         $users = User::all();
         $services = Service::all();
@@ -71,4 +73,30 @@ class AdminCreateReservationController extends Controller
         'users' => $users,
         'services' => $services,]);
     }
-}
+
+    public function update(StoreReservationRequest $request, Appointment $appointment){
+        $validated = $request->validated();
+
+
+        $startAt = Carbon::parse($validated['start_at']);
+        $totalDurationMinutes = Service::whereIn('id', $validated['service_ids'])->sum('duration_minutes');
+        $endAt = $startAt->copy()->addMinutes((int)$totalDurationMinutes);
+        $staff = Staff::find($validated['staff_id']);
+
+        $appointment->update([
+            'user_id' => $validated['user_id'] ?? null,
+            'staff_id' => $validated['staff_id'],
+            'staff_name' => $staff->name ?? null,
+            'guest_name' => $validated['guest_name'] ?? null,
+            'guest_tel' => $validated['guest_tel'] ?? null,
+            'start_at' => $startAt,
+            'end_at' => $endAt,
+            'memo' => $validated['memo'] ?? null,
+        ]);
+
+        $appointment->services()->sync($validated['service_ids']);
+
+        return redirect()->route('admin.calendar.index',['appointment' => $appointment]);
+    }
+    }
+

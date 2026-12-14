@@ -2,19 +2,25 @@
     <x-slot:title>予約編集</x-slot:title>
 
     <div>
+        <form action="{{route('admin.update.reservation', $appointment->id)}}" method="post">
+            @csrf
+            @method('PATCH')
         @php
         $startAt = $appointment->start_at;
         $date = $startAt->format('Y-m-d');
         $time = $startAt->format('H:i');
+        $endAt = $appointment->end_at;
+        $endDate = $endAt->format('Y-m-d');
+        $endTime = $endAt->format('H:i');
         @endphp
-        <p>開始日時：{{ $date }} {{ $time }}</p>
+        <p>開始：{{ $date }} {{ $time }} ～　終了： {{ $endTime }}</p>
         <input type="hidden" name="start_at" value="{{ $date }} {{ $time }}">
 
-        <h2>メニューを選択</h2>
+        <h2>選択されているメニュー</h2>
         @foreach($services as $service)
         <div  class="menu-container">
             <input type="checkbox" name="service_ids[]" value="{{$service->id}}" id="service_{{$service->id}}"
-            {{in_array($service->id, old('service_ids',session('selected.service_ids', []))) ? 'checked' : ''}}>
+            {{in_array($service->id, old('service_ids',session('selected.service_ids', $appointment->services->pluck('id')->all()))) ? 'checked' : ''}}>
             <label for="service_{{$service->id}}">
             <div>
                 <p>メニュー：<span>{{$service->name}}</span></p>               
@@ -25,7 +31,7 @@
         </div>
         @endforeach
             <div>
-                <h2>スタイリストを選択</h2>
+                <h2>選択されているスタイリスト</h2>
             @foreach($staff_s as $staff)
                 <div class="staff_container">
                     <input type="radio" 
@@ -42,6 +48,10 @@
                 </div>        
             @endforeach
             </div>
+            @php
+            $defaultCustomerType = $appointment->user_id ? 'member' : 'guest';
+            $customerType = old('customerType', $defaultCustomerType);
+            @endphp
             <div>
                 <h2>顧客情報</h2>
                 <select name="customer_type" id="customer_type">
@@ -65,7 +75,7 @@
                         type="hidden"
                         name="user_id"
                         id="user_id"
-                        value="{{ old('$appointment->user_id')}}"
+                        value="{{ old('user_id', $appointment->user_id ?? '' )}}"
                     >
                     <ul id="member_results"></ul>
                 </div>
@@ -142,7 +152,7 @@
                                 const telMatch = rawTel.includes(rawKeyword) ||
                                 (normalizedKeyword !== '' && normalizedTel.includes(normalizedKeyword));
 
-                                return nameMatch || telMatch;
+                                return nameMatch && telMatch;
                         });
 
                             renderResults(matched);
@@ -156,9 +166,9 @@
                 </script>
                 <div id="guest_input_box">
                     <label>ゲストお名前</label>
-                    <input type="text" name="guest_name" id="guest_name" value="{{ old('$appointment->guest_name')}}">
+                    <input type="text" name="guest_name" id="guest_name" value="{{ old('guest_name', $appointment->guest_name ?? '' )}}">
                     <label>ゲスト電話番号</label>
-                    <input type="text" name="guest_tel" id="guest_tel" value="{{ old('$appointment->guest_tel')}}">
+                    <input type="text" name="guest_tel" id="guest_tel" value="{{ old('guest_tel', $appointment->guest_tel ?? '')}}">
                 </div>
                 <script>
                     document.addEventListener('DOMContentLoaded' , () =>{
@@ -194,13 +204,14 @@
                         customerTypeSelect.addEventListener('change',toggleCustomerFields);
                     });
                 </script>   
-                <div>
+                <div class="note">
                     <label>備考</label>
                     <input type="text" name="memo" value="{{old("memo")}}">
                 </div>
             </div>
             <div class="next_button">
-                <button type="submit">予約を確定する</button>
+                <button type="submit">編集を確定する</button>
             </div>
+        </form>
     </div>    
 </x-admin.layout>
