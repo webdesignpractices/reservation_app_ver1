@@ -23,6 +23,7 @@ class StaffController extends Controller
     public function introduce(){
         $staff_s = Staff::where('status',StaffStatus::Active)->get();
         
+        return view('home.staff_intro', ['staff_s' => $staff_s]);
     }
     /**
      * Show the form for creating a new resource.

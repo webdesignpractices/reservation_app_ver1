@@ -51,9 +51,9 @@ Route::post('/logout', [AuthController::class,'logout'])->name('user.logout');
 Route::get('/mypage', [AuthController::class,'mypage'])->name('user.mypage');
 
 
-    //日時選択実行から予約確認画面へ
+//日時選択実行から予約確認画面へ
 Route::get('/customer/appoint/confirm', [AppointmentController::class,'confirm'])->name('appointments.confirm');
-    //予約確認画面から予約確定へ
+//予約確認画面から予約確定へ
 Route::post('/customer/appoint/post', [AppointmentController::class,'store'])->name('appointments.store');
 
 //Admin側
