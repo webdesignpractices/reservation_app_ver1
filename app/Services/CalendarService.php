@@ -109,11 +109,17 @@ private const SLOT_MINUTES = 30;
             $timeLists = $skeleton['timeLists'];
             $appointments = $this->getAppointments($days[0] ?? Carbon::today(),$staffId) ?? collect();
 
-            $selectedServiceIds = session('selected.service_ids' ,[]);
-            $selectedDurationMinutes = Service::whereIn(
-                'id',
+            if($isAdmin){
+                $selectedDurationMinutes = self::SLOT_MINUTES;
+            }else{
+                $selectedServiceIds = session('selected.service_ids' ,[]);
+                $selectedDurationMinutes = empty($selectedServiceIds) ? 0
+                : Service::whereIn('id',
                 $selectedServiceIds
             )->sum('duration_minutes');
+            }
+            
+
 
             if(!is_null($staffId)){
                 return $this->buildSingleStaffCalendarData($days, 
