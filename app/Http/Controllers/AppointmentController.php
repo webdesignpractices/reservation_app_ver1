@@ -144,6 +144,10 @@ class AppointmentController extends Controller
         $totalDuration = $selectedServices->sum('duration_minutes');
         $endTime = $startTime->copy()->addMinutes($totalDuration);
 
+
+        if(! $calendarService->isWithinBusinessHours($startTime, $endTime)){
+            return redirect()->route('appointment.index')->with('error', '選択されたメニューは営業時間を超えるため予約できません。');
+        }
         try {
             $apppointment = DB::transaction(function () use ($staffid, $staff,$startTime, $endTime, $selectedServices){
                 //同一スタッフの同じ時間帯に重複する予約がないか確認（排他確認）

@@ -45,6 +45,10 @@ class AdminCreateReservationController extends Controller
         $endAt = $startAt->copy()->addMinutes((int)$totalDurationMinutes);
         $staff = Staff::find($validated['staff_id']);
 
+        if(! $calendarService->isWithinBusinessHours($startTime, $endTime)){
+            return redirect()->route('appointment.index')->with('error', '選択されたメニューは営業時間を超えるため予約できません。');
+        }
+
         $appointment = Appointment::create([
             'user_id' => $validated['user_id'] ?? null,
             'staff_id' => $validated['staff_id'],
@@ -82,6 +86,10 @@ class AdminCreateReservationController extends Controller
         $totalDurationMinutes = Service::whereIn('id', $validated['service_ids'])->sum('duration_minutes');
         $endAt = $startAt->copy()->addMinutes((int)$totalDurationMinutes);
         $staff = Staff::find($validated['staff_id']);
+
+        if(! $calendarService->isWithinBusinessHours($startTime, $endTime)){
+            return redirect()->route('appointment.index')->with('error', '選択されたメニューは営業時間を超えるため予約できません。');
+        }
 
         $appointment->update([
             'user_id' => $validated['user_id'] ?? null,

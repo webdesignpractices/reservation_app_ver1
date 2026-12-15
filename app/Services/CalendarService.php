@@ -22,6 +22,11 @@ use App\Http\Controllers\Admin\AdminCalendarController;
 
 
 class CalendarService {
+
+private const OPEN_TIME = '09:00';
+private const CLOSE_TIME = '18:00';
+private const SLOT_MINUTES = 30;
+
     public function getCalendarSkeleton(){
         $isAdmin = auth('admin')->check() && auth('admin')->user()->is_admin;
 
@@ -104,21 +109,51 @@ class CalendarService {
             $timeLists = $skeleton['timeLists'];
             $appointments = $this->getAppointments($days[0] ?? Carbon::today(),$staffId) ?? collect();
 
+            $selectedServiceIds = session('selected.service_ids' ,[]);
+            $selectedDurationMinutes = Service::whereIn(
+                'id',
+                $selectedServiceIds
+            )->sum('duration_minutes');
+
             if(!is_null($staffId)){
-                return $this->buildSingleStaffCalendarData($days, $timeLists, $appointments, (int) $staffId);
+                return $this->buildSingleStaffCalendarData($days, 
+                $timeLists,
+                $appointments,
+                (int) $staffId,
+                (int)$selectedDurationMinutes
+                );
             }
 
-            return $this->buildCombinedCalendarData($days, $timeLists, $appointments);
+            return $this->buildCombinedCalendarData(
+                $days, 
+                $timeLists, 
+                $appointments,
+                $staffId,
+                $selectedDurationMinutes ?? 0      
+                );
     }
 
-    public function buildSingleStaffCalendarData(array $days, array $timeLists,Collection $appointments, ?int $staffId = null) :array{
+    public function buildSingleStaffCalendarData(array $days, 
+        array $timeLists,
+        Collection $appointments, 
+        ?int $staffId = null,
+        ?int $selectedDurationMinutes = 0
+    ) :array
+    {
         
         $calendarData = [];
         foreach($days as $day){
+                $dateKey = $day->format('Y-m-d');
+                $closingAt = Carbon::parse($dateKey . ' ' . self::CLOSE_TIME);
             foreach($timeLists as $timeList){
-                $datekey = $day->format('Y-m-d');
-                $slotStart = Carbon::parse($datekey .' '. $timeList);
-                $slotEnd = $slotStart->copy()->addMinutes(30);
+
+                $slotStart = Carbon::parse($dateKey .' '. $timeList);
+                $slotEnd = $slotStart->copy()->addMinutes(self::SLOT_MINUTES);
+
+
+                $candidateEndAt = $slotStart->copy()->addMinutes($selectedDurationMinutes);
+                $isWithinBusinessHours = $candidateEndAt->lte($closingAt);
+
                 $existingAppointment = $appointments->first(function($appointment) use ($slotStart, $slotEnd, $staffId){
 
                     $isStaffMatched = is_null($staffId) || $appointment->staff_id == $staffId;
@@ -133,22 +168,25 @@ class CalendarService {
 
                 if($existingAppointment){
                     $status = '✕';
-                    $isAvalable = false;
+                    $isAvailable = false;
                 }elseif($slotStart->isPast()){
                     $status = '過去';
-                    $isAvalable = false;
+                    $isAvailable = false;
+                }elseif(!$isWithinBusinessHours){
+                    $status = '✕';
+                    $isAvailable = false;    
                 }else{
                     $status = '〇';
-                    $isAvalable = true;
+                    $isAvailable = true;
                 }
 
                 
 
-                $calendarData[$datekey][$timeList] = [
+                $calendarData[$dateKey][$timeList] = [
                     'slotStart' => $slotStart,
                     'slotEnd' => $slotEnd,
                     'status' => $status,
-                    'isAvalable' => $isAvalable,
+                    'isAvailable' => $isAvailable,
                     'appointment' => $existingAppointment,
                     'appointment_id' => $existingAppointment?->id,
                     'appointment_start_at' => $existingAppointment?->start_at,
@@ -158,7 +196,7 @@ class CalendarService {
         return $calendarData;
         
     }
-    public function buildCombinedCalendarData(array $days, array $timeLists, Collection $appointments): array
+    public function buildCombinedCalendarData(array $days, array $timeLists, Collection $appointments ,?int $selectedDurationMinutes = 0): array
     {
         $staff_s = Staff::where('status', StaffStatus::Active)->get();
         $combinedData = [];
@@ -169,7 +207,8 @@ class CalendarService {
                 $days,
                 $timeLists,
                 $appointments,
-                (int) $staff->id
+                (int) $staff->id,
+                $selectedDurationMinutes
             );
         }
         foreach($days as $day){
@@ -247,5 +286,16 @@ class CalendarService {
 
         ->get() ?? collect();
 
+    }
+    public function getClosingAt(string $date): Carbon
+    {
+     return Carbon::parse($date . '' . self::CLOSE_TIME);   
+    }
+    public function isWithinBusinessHours(Carbon $startAt, Carbon $endAt): bool
+    {
+        $openingAt = Carbon::parse($startAt->format('Y-m-d') .' '. self::OPEN_TIME);
+        $closingAt = Carbon::parse($endAt->format('Y-m-d') .' '. self::CLOSE_TIME);
+
+        return $startAt->gte($openingAt) && $endAt->lte($closingAt);
     }
 }
