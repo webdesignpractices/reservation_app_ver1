@@ -3,6 +3,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Session;
 use App\Enums\StaffStatus;
+use App\Services\BookingAuth;
 use App\Models\Appointment;
 use Illuminate\Http\Request;
 use App\Models\Service;
@@ -28,7 +29,7 @@ private const CLOSE_TIME = '18:00';
 private const SLOT_MINUTES = 30;
 
     public function getCalendarSkeleton(){
-        $isAdmin = auth('admin')->check() && auth('admin')->user()->is_admin;
+        $isStaffOrAdmin = BookingAuth::isStaffOrAdmin();
 
         $dateInput = request()->query('date');
         try{
@@ -38,7 +39,7 @@ private const SLOT_MINUTES = 30;
         }
         
         //一般ユーザーが今日より過去を指定した場合は「今日」に強制補正
-        if(!$isAdmin && $requestedDate->lt(today())){
+        if(!$isStaffOrAdmin && $requestedDate->lt(today())){
             $baseDate = today();
         }else{
             $baseDate = $requestedDate;
@@ -63,15 +64,15 @@ private const SLOT_MINUTES = 30;
 
         //一般ユーザーの場合、前週の開始日が「今日の属する週の開始日」より前になるなら、前週リンクを無効化
         $currentWeekStart = today()->startOfWeek(Carbon::MONDAY);
-        if(!$isAdmin && $prevWeekDate->lt($currentWeekStart)){
+        if(!$isStaffOrAdmin && $prevWeekDate->lt($currentWeekStart)){
             $prevWeek = null;
         }else{
             $prevWeek = $prevWeekDate->format('Y-m-d');
         }
 
         $nextWeekDate = $startDate->copy()->addWeek();
-        $maxaLimitDate = today()->addMonths(2);
-        if(!$isAdmin && $nextWeekDate->gt($maxaLimitDate)){
+        $maxLimitDate = today()->addMonths(2);
+        if(!$isStaffOrAdmin && $nextWeekDate->gt($maxLimitDate)){
             $nextWeek = null;
         }else{
             $nextWeek = $nextWeekDate->format('Y-m-d');
@@ -83,7 +84,7 @@ private const SLOT_MINUTES = 30;
                 'prevWeek' => $prevWeek,
                 'nextWeek' => $nextWeek,
                 'startDate' => $startDate,
-                'isAdmin' => $isAdmin,
+                'isStaffOrAdmin' => $isStaffOrAdmin,
                 
         ];
     }
@@ -102,14 +103,16 @@ private const SLOT_MINUTES = 30;
         ];
     }
 
-    public function getReservedData($isAdmin,$staffId = null){
+    public function getReservedData(bool $isStaffOrAdmin ,?int $staffId = null){
 
             $skeleton = $this->getCalendarSkeleton(); 
             $days = $skeleton['days'];
             $timeLists = $skeleton['timeLists'];
             $appointments = $this->getAppointments($days[0] ?? Carbon::today(),$staffId) ?? collect();
 
-            if($isAdmin){
+            $isStaffOrAdmin = BookingAuth::isStaffOrAdmin();
+
+            if($isStaffOrAdmin){
                 $selectedDurationMinutes = self::SLOT_MINUTES;
             }else{
                 $selectedServiceIds = session('selected.service_ids' ,[]);
@@ -134,8 +137,7 @@ private const SLOT_MINUTES = 30;
                 $days, 
                 $timeLists, 
                 $appointments,
-                $staffId,
-                $selectedDurationMinutes ?? 0      
+                (int) ($selectedDurationMinutes ?? 0)      
                 );
     }
 
@@ -244,7 +246,7 @@ private const SLOT_MINUTES = 30;
             $representativeAppointment = $matchedAppointments->first();
 
                 if($slotStart->isPast()){
-                    if(empty($availableStaffId)){
+                    if(empty($availableStaffIds)){
                         $status = '✕';
                         $isAvailable = false;
                     } else {

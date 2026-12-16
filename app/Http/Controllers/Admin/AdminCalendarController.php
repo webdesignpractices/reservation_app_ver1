@@ -9,6 +9,7 @@ use App\Http\Requests\StoreServiceRequest;
 use App\Http\Requests\StoreStaffRequest;
 use App\Http\Requests\StoreDatetimeRequest;
 use App\Enums\StaffStatus;
+use App\Services\BookingAuth;
 use Illuminate\Support\Facades\Session;
 use App\Models\Appointment;
 use Illuminate\Http\Request;
@@ -23,15 +24,6 @@ use App\Services\CalendarService;
 class AdminCalendarController extends Controller
 {
     public function index(Request $request ,CalendarService $calendarService){
-        
-        $isAdmin = auth('admin')->check() && auth('admin')->user()->is_admin;
-
-        $skeleton = $calendarService->getCalendarSkeleton($request);
-        $sessionData = $calendarService->getConditionsFromSession();
-        $calendarData = $calendarService->getReservedData($isAdmin,$sessionData['selectedStaffId']);
-        $appointments = $calendarService->getAppointments(
-        $skeleton['startDate'],
-        $sessionData['selectedStaffId']);
 
         if($request->has('staff_id')){
             
@@ -39,18 +31,27 @@ class AdminCalendarController extends Controller
             $newStaffId = filled($rawStaffId) ? (int) $rawStaffId : null;
             session(['selected.staff_id' => $newStaffId]);
         }
-        $staff_s = Staff::where('status',StaffStatus::Active)->get();
-
+        
+        $isStaffOrAdmin = BookingAuth::isStaffOrAdmin();
         $sessionData = $calendarService->getConditionsFromSession();
         $staffId = $sessionData['selectedStaffId'] ?? null;
-        $calendarData = $calendarService->getReservedData($isAdmin, $staffId);
+        $calendarData = $calendarService->getReservedData($isStaffOrAdmin, $staffId);
+
+        $skeleton = $calendarService->getCalendarSkeleton($request);
+        $sessionData = $calendarService->getConditionsFromSession();
+        $calendarData = $calendarService->getReservedData($isStaffOrAdmin,$staffId);
+
+
+        $staff_s = Staff::where('status',StaffStatus::Active)->get();
+
+
 
         return view('admin.menu.calendar',[
             'timeLists' => $skeleton['timeLists'],
             'days' => $skeleton['days'],
             'prevWeek' => $skeleton['prevWeek'],
             'nextWeek' => $skeleton['nextWeek'],
-            'isAdmin' => $skeleton['isAdmin'],
+            'isStaffOrAdmin' => $skeleton['isStaffOrAdmin'],
             'selectedServices' => $sessionData['selectedServices'],
             'selectedStaff' => $sessionData['selectedStaff'],            
             'calendarData' => $calendarData, 

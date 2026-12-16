@@ -2,14 +2,13 @@
 
 namespace App\Services;
 
-use App\Enums\StaffStatus;
+//use App\Enums\StaffStatus;
 
 class BookingAuth
 {
-    public static function isStaffSide(): bool
+    public static function isStaffOrAdmin(): bool
     {
-        $isAdmin = (bool)(auth('admin')->user()?->is_admin ?? false);
+        return (bool)(auth('admin')->user()?->is_admin ?? false);
 
-        return $isAdmin;
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
 use App\Enums\StaffStatus;
+use App\Services\BookingAuth;
 use App\Http\Controllers\StaffController;
 use App\Http\Requests\StoreServiceRequest;
 use App\Http\Requests\StoreStaffRequest;
@@ -30,11 +31,11 @@ class AppointmentController extends Controller
      */
     public function index(Request $request,CalendarService $calendarService)
     {   
-        $isAdmin = auth()->check() && auth()->user()->is_admin;
+        $isStaffOrAdmin = BookingAuth::isStaffOrAdmin();
 
         $skeleton = $calendarService->getCalendarSkeleton($request);
         $sessionData = $calendarService->getConditionsFromSession();
-        $calendarData = $calendarService->getReservedData($isAdmin,$sessionData['selectedStaffId']);
+        $calendarData = $calendarService->getReservedData($isStaffOrAdmin,$sessionData['selectedStaffId']);
         $appointments = $calendarService->getAppointments(
         $skeleton['startDate'],
         $sessionData['selectedStaffId']);
@@ -46,7 +47,7 @@ class AppointmentController extends Controller
             'days' => $skeleton['days'],
             'prevWeek' => $skeleton['prevWeek'],
             'nextWeek' => $skeleton['nextWeek'],
-            'isAdmin' => $skeleton['isAdmin'],
+            'isStaffOrAdmin' => $skeleton['isStaffOrAdmin'],
             'selectedServices' => $sessionData['selectedServices'],
             'selectedStaff' => $sessionData['selectedStaff'],
             'appointments' => $appointments,  
@@ -56,10 +57,10 @@ class AppointmentController extends Controller
     }
 
     public function reserved(Request $request, CalendarService $calendarService){
-        $isAdmin = auth('admin')->check() && auth('admin')->user()->is_admin;
+        $isStaffOrAdmin = BookingAuth::isStaffOrAdmin();
         $sessionData = $calendarService->getConditionsFromSession();
         $staffId = $sessionData['selectedaStaffId'] ?? null;
-        $calendarData = $calendarService->getReservedData($isAdmin, $staffId);
+        $calendarData = $calendarService->getReservedData($isStaffOrAdmin, $staffId);
 
         return view('admin.menu.calendar',[
             'calendarData' => $calendarData,            
