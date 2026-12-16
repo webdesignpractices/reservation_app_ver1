@@ -25,25 +25,19 @@ class AdminCalendarController extends Controller
 {
     public function index(Request $request ,CalendarService $calendarService){
 
-        if($request->has('staff_id')){
-            
-            $rawStaffId = $request->query('staff_id');
-            $newStaffId = filled($rawStaffId) ? (int) $rawStaffId : null;
-            session(['selected.staff_id' => $newStaffId]);
-        }
+                   
+        $rawStaffId = $request->query('staff_id');
+        $staffId = filled($rawStaffId) && is_numeric($rawStaffId) ? (int) $rawStaffId : null;
         
         $isStaffOrAdmin = BookingAuth::isStaffOrAdmin();
-        $sessionData = $calendarService->getConditionsFromSession();
-        $staffId = $sessionData['selectedStaffId'] ?? null;
-        $calendarData = $calendarService->getReservedData($isStaffOrAdmin, $staffId);
-
         $skeleton = $calendarService->getCalendarSkeleton($request);
         $sessionData = $calendarService->getConditionsFromSession();
-        $calendarData = $calendarService->getReservedData($isStaffOrAdmin,$staffId);
 
+        $selectedStaff = $staffId ? Staff::find($staffId) : null;
+
+        $calendarData = $calendarService->getReservedData($isStaffOrAdmin, $staffId);
 
         $staff_s = Staff::where('status',StaffStatus::Active)->get();
-
 
 
         return view('admin.menu.calendar',[
@@ -55,7 +49,7 @@ class AdminCalendarController extends Controller
             'selectedServices' => $sessionData['selectedServices'],
             'selectedStaff' => $sessionData['selectedStaff'],            
             'calendarData' => $calendarData, 
-            'selectedStaffId' => $sessionData['selectedStaff'],
+            'selectedStaffId' => $staffId,
             'staff_s' => $staff_s,   
             ]);
 

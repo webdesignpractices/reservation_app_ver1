@@ -36,9 +36,7 @@ class AppointmentController extends Controller
         $skeleton = $calendarService->getCalendarSkeleton($request);
         $sessionData = $calendarService->getConditionsFromSession();
         $calendarData = $calendarService->getReservedData($isStaffOrAdmin,$sessionData['selectedStaffId']);
-        $appointments = $calendarService->getAppointments(
-        $skeleton['startDate'],
-        $sessionData['selectedStaffId']);
+
 
         
 
@@ -49,8 +47,7 @@ class AppointmentController extends Controller
             'nextWeek' => $skeleton['nextWeek'],
             'isStaffOrAdmin' => $skeleton['isStaffOrAdmin'],
             'selectedServices' => $sessionData['selectedServices'],
-            'selectedStaff' => $sessionData['selectedStaff'],
-            'appointments' => $appointments,  
+            'selectedStaff' => $sessionData['selectedStaff'],  
             'calendarData' => $calendarData,     
             ]);
 

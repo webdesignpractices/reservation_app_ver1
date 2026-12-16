@@ -1,10 +1,13 @@
 <x-admin.layout>
     <x-slot:title>予約カレンダー</x-slot:title>
 
-    <div>
-        <a href="{{route('admin.calendar.index')}}">全体</a>
+    <div>       
+        <a href="{{route('admin.calendar.index')}}"
+            @class(['font-bold' => is_null($selectedStaffId)])>
+        全体</a>
         @foreach($staff_s as $staff)
-        <a href="{{route('admin.calendar.index' ,['staff_id' => $staff->id])}}">
+        <a href="{{route('admin.calendar.index' ,['staff_id' => $staff->id])}}"
+        @class(['font-bold' => $selectedStaffId === $staff->id])>
         {{$staff->name}}</a>
         @endforeach
         

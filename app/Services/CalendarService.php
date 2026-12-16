@@ -110,7 +110,6 @@ private const SLOT_MINUTES = 30;
             $timeLists = $skeleton['timeLists'];
             $appointments = $this->getAppointments($days[0] ?? Carbon::today(),$staffId) ?? collect();
 
-            $isStaffOrAdmin = BookingAuth::isStaffOrAdmin();
 
             if($isStaffOrAdmin){
                 $selectedDurationMinutes = self::SLOT_MINUTES;
@@ -261,7 +260,7 @@ private const SLOT_MINUTES = 30;
                     $status = '✕';
                     $isAvailable = false;
                 }
-            
+
             $combinedData[$datekey][$timeList] = [
                 'slotStart' => $slotStart,
                 'slotEnd' => $slotEnd,
