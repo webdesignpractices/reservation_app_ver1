@@ -10,5 +10,8 @@
             <p>{{ $staff->description }}</p>
         </div>
     </div>
+    <div>
+        <a href="{{route('home')}}">戻る</a>
+    </div>
     @endforeach
 </x-layout>
