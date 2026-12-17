@@ -10,10 +10,16 @@
             @enderror 
             <div>
                 <label>社員番号</label>
+                @error('staff_code')
+                <p class="error">{{ $message }}</p>
+                @enderror
                 <input type="text" name="staff_code" value="{{old('staff_code')}}">
             </div>   
             <div>
                 <label>パスワード</label>
+                @error('password')
+                <p class="error">{{ $message }}</p>
+                @enderror
                 <input type="password" name="password">
             </div>            
             <button type="submit">ログインする</button>

@@ -14,6 +14,9 @@ class LoginController extends Controller
         $credentials = $request->validate([
             'staff_code' => ['required'],
             'password' => ['required'],    
+            ], [
+                'staff_code' => '社員番号を入力してください',
+                'password' => 'パスワードを入力してください',
             ]);
 
             if(Auth::guard('admin')->attempt($credentials)){
