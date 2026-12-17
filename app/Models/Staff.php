@@ -10,6 +10,14 @@ class Staff extends Model
         'name',
         'status',
         'staff_code',
+        'password',
         'description',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'password' => 'hashed',
+        ];
+    }
 }
