@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Enums\StaffStatus;
+use App\Services\CalendarService;
 use App\Http\Requests\Admin\StoreReservationRequest;
 use Illuminate\Http\Request;
 use App\Http\Requests\StoreServiceRequest;
@@ -35,7 +36,7 @@ class AdminCreateReservationController extends Controller
             'staff_s' => $staff_s,
             ]);
     }
-    public function store(StoreReservationRequest $request){
+    public function store(StoreReservationRequest $request ,CalendarService $calendarService){
 
     $validated = $request->validated();
 
@@ -45,7 +46,7 @@ class AdminCreateReservationController extends Controller
         $endAt = $startAt->copy()->addMinutes((int)$totalDurationMinutes);
         $staff = Staff::find($validated['staff_id']);
 
-        if(! $calendarService->isWithinBusinessHours($startTime, $endTime)){
+        if(! $calendarService->isWithinBusinessHours($startAt, $endAt)){
             return redirect()->route('appointment.index')->with('error', '選択されたメニューは営業時間を超えるため予約できません。');
         }
 

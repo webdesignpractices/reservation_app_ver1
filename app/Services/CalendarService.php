@@ -251,8 +251,7 @@ private const SLOT_MINUTES = 30;
                 }elseif(empty($availableStaffIds)){
                     $status = '✕';
                     $isAvailable = false;
-                    
-                    
+                                        
                 }elseif($hasAvailableStaff){
                     $status = '〇';
                     $isAvailable = true;
@@ -296,7 +295,7 @@ private const SLOT_MINUTES = 30;
     }
     public function getClosingAt(string $date): Carbon
     {
-     return Carbon::parse($date . '' . self::CLOSE_TIME);   
+     return Carbon::parse($date . ' ' . self::CLOSE_TIME);   
     }
     public function isWithinBusinessHours(Carbon $startAt, Carbon $endAt): bool
     {

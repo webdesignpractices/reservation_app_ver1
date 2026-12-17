@@ -75,8 +75,8 @@
                         </div>                        
                         @elseif($status === '過去')
                                 <div class="tooltip-container">
-                                    <span class= "pastOrdayoff">■</span>
-                                    <span class="tooltip-text">予約不可</span>
+                                    <a class="pastOrdayoff" href="{{route('admin.create.reservation',['date' => $day->format('Y-m-d'), 'time' => $timeList])}}">■</a>
+                                    <span class="tooltip-text">{{$day->isoFormat('YYYY年MM月DD日')}}<br>開始:{{$timeList}}</span>
                                 </div>
                         @else
                                 <div>
