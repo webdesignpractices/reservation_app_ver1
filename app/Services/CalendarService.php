@@ -245,13 +245,13 @@ private const SLOT_MINUTES = 30;
             $representativeAppointment = $matchedAppointments->first();
 
                 if($slotStart->isPast()){
-                    if(empty($availableStaffIds)){
-                        $status = '✕';
-                        $isAvailable = false;
-                    } else {
-                        $status = '過去';
-                        $isAvailable = false;
-                    }
+                    $status = '過去';
+                    $isAvailable = false;
+                    
+                }elseif(empty($availableStaffIds)){
+                    $status = '✕';
+                    $isAvailable = false;
+                    
                     
                 }elseif($hasAvailableStaff){
                     $status = '〇';
@@ -260,7 +260,7 @@ private const SLOT_MINUTES = 30;
                     $status = '✕';
                     $isAvailable = false;
                 }
-
+            
             $combinedData[$datekey][$timeList] = [
                 'slotStart' => $slotStart,
                 'slotEnd' => $slotEnd,

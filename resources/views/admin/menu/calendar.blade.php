@@ -47,10 +47,11 @@
                             $slot = $calendarData[$datekey][$timeList] ?? null;
                             $status = $slot['status'] ?? '✕';
                             $appointment = $slot['appointment'] ?? null;
+                            $isCombined = is_null($selectedStaffId ?? null);
                         @endphp
                         
                     <td>
-                            @if($appointment)
+                        @if(!$isCombined && $appointment)
                         <div>
                             <div class="tooltip-container">
                                     <a href="{{route('admin.edit.reservation',[
@@ -66,20 +67,24 @@
                                         <br>{{ $appointment->staff->name ?? ' ' }}
                                         <br>{{ $appointment->memo ?? '備考なし'}}</span>
                             </div>
-                            @elseif($status === '✕')
-                            <span>✕</span>
                         </div>
-                            @elseif($status === '過去')
+                        @elseif($status === '〇')
+                        <div class="tooltip-container">   
+                                <a href="{{route('admin.create.reservation',['date' => $day->format('Y-m-d'), 'time' => $timeList])}}">〇</a>
+                                <span class="tooltip-text">{{$day->isoFormat('YYYY年MM月DD日')}}<br>開始:{{$timeList}}</span>
+                        </div>                        
+                        @elseif($status === '過去')
                                 <div class="tooltip-container">
                                     <span class= "pastOrdayoff">■</span>
                                     <span class="tooltip-text">予約不可</span>
                                 </div>
-                            @else
-                        <div class="tooltip-container">   
-                                <a href="{{route('admin.create.reservation',['date' => $day->format('Y-m-d'), 'time' => $timeList])}}">〇</a>
-                                <span class="tooltip-text">{{$day->isoFormat('YYYY年MM月DD日')}}<br>開始:{{$timeList}}</span>
-                        </div>
-                            @endif
+                        @else
+                                <div>
+                                    <span>✕</span>
+                                </div>                        
+                                    
+                        @endif
+
                         
                     </td>
                     @endforeach    
