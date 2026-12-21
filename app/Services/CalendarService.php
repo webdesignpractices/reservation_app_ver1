@@ -26,6 +26,7 @@ class CalendarService {
 
 private const OPEN_TIME = '09:00';
 private const CLOSE_TIME = '18:00';
+private const CLOSE_TIMELIST = '17:30';
 private const SLOT_MINUTES = 30;
 
     public function getCalendarSkeleton(){
@@ -53,7 +54,7 @@ private const SLOT_MINUTES = 30;
             $days[] = $startDate->copy()->addDays($i);
             }
 
-        $slots = CarbonPeriod::since('9:00')->minutes(30)->until('18:00');
+        $slots = CarbonPeriod::since(self::OPEN_TIME)->minutes(self::SLOT_MINUTES)->until(self::CLOSE_TIMELIST);
 
         $timeLists = [];
         foreach($slots as $slot){
@@ -223,7 +224,7 @@ private const SLOT_MINUTES = 30;
 
             foreach($timeLists as $timeList){
                 $slotStart = Carbon::parse($datekey .' '. $timeList);
-                $slotEnd = $slotStart->copy()->addMinutes(30);
+                $slotEnd = $slotStart->copy()->addMinutes(self::SLOT_MINUTES);
 
                 $hasAvailableStaff = false;
                 $availableStaffIds = [];
