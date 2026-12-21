@@ -50,19 +50,44 @@ class AdminCreateReservationController extends Controller
             return redirect()->route('appointment.index')->with('error', '選択されたメニューは営業時間を超えるため予約できません。');
         }
 
-        $appointment = Appointment::create([
-            'user_id' => $validated['user_id'] ?? null,
-            'staff_id' => $validated['staff_id'],
-            'staff_name' => $staff->name,
-            'guest_name' => $validated['guest_name'] ?? null,
-            'guest_tel' => $validated['guest_tel'] ?? null,
-            'start_at' => $startAt,
-            'end_at' => $endAt,
-            'memo' => $validated['memo'] ?? null,
+        try{
+            DB::transaction(function () use ($validated, $startAt, $endAt){
+                $staff = Staff::whereKey($validated['staff_id'])
+                ->lockForUpDate()
+                ->firstOrFail();
+
+                $hasOverlap = Appointment::query()
+                ->where('staff_id',$staff->id)
+                ->where('status', '!=' ,'cancelled')
+                ->where('start_at','<' ,$endAt)
+                ->where('end_at', '>' ,$startAt)
+                ->lockForUpdate()
+                ->exists();
+
+                if($hasOverlap){
+                    throw ValidationException::withMessages([
+                        'start_at' => '選択された時間はすでに予約が入っています',
+                    ]);
+                }
+            $appointment = Appointment::create([
+                'user_id' => $validated['user_id'] ?? null,
+                'staff_id' => $validated['staff_id'],
+                'staff_name' => $staff->name,
+                'guest_name' => $validated['guest_name'] ?? null,
+                'guest_tel' => $validated['guest_tel'] ?? null,
+                'start_at' => $startAt,
+                'end_at' => $endAt,
+                'memo' => $validated['memo'] ?? null,
         ]);
-
-        $appointment->services()->sync($validated['service_ids']);
-
+            $appointment->services()->sync($validated['service_ids']);
+            });
+        } catch (ValidationException $e){
+            return redirect()
+                ->route('admin.calendar.index')
+                ->withErrors($e->errors())
+                ->withInput();
+        }
+        
         return redirect()->route('admin.calendar.index');
     }
 
@@ -79,7 +104,7 @@ class AdminCreateReservationController extends Controller
         'services' => $services,]);
     }
 
-    public function update(StoreReservationRequest $request, Appointment $appointment){
+    public function update(StoreReservationRequest $request, Appointment $appointment, CalendarService $calendarService){
         $validated = $request->validated();
 
 
@@ -88,7 +113,7 @@ class AdminCreateReservationController extends Controller
         $endAt = $startAt->copy()->addMinutes((int)$totalDurationMinutes);
         $staff = Staff::find($validated['staff_id']);
 
-        if(! $calendarService->isWithinBusinessHours($startTime, $endTime)){
+        if(! $calendarService->isWithinBusinessHours($startAt, $endAt)){
             return redirect()->route('appointment.index')->with('error', '選択されたメニューは営業時間を超えるため予約できません。');
         }
 
