@@ -6,24 +6,28 @@
     <title>{{$title ?? 'トップページ'}}</title>
 </head>
     <header class = "header">
-        <div class="logo">
-            <a href="{{route('admin.dashboard')}}">Hair Salon</a>
-        </div>
+            <div class="logo">
+                <ul>
+                    <li><a href="{{route('admin.dashboard')}}">Hair Salon</a></li>
+                    <li><p>{{\App\Services\BookingAuth::actorName()}}さん</p></li>
+                </ul>
+            </div>
+
         <nav class="nav">
             <ul>
-                @auth('admin')
+                @if(\App\Services\BookingAuth::isStaffOrAdmin())
+                
                 <li>
                 <form action="{{route('admin.logout')}}" method="post">
                 @csrf
                 <button type="submit">ログアウト</button>
                 </form>
                 </li>
-                @endauth
+                @else
 
-                @guest('admin')
                 <li><a href="{{route('admin.login')}}">ログイン</a></li>
                 
-                @endguest
+                @endif
             </ul>
         </nav> 
     </header>

@@ -12,15 +12,20 @@ class BookingAuth
 
     public static function isStaffOrAdmin(){
 
-        $staff = auth('staff')->check();
-        return auth('admin')->check() || $staff !== null && $staff->status === StaffStatus::Active;
+        $admin = auth('admin')->user();
+        if($admin !== null){
+            return (bool) ($admin->is_admin ?? true);
+        }
+
+        $staff = auth('staff')->user();
+        return $staff !== null && $staff->status === StaffStatus::Active;
     }
     public static function isAdmin(): bool
     {
         return (bool)(auth('admin')->user()?->is_admin ?? false);
     }
 
-    public static function currrentActor(): mixed
+    public static function currentActor(): mixed
     {
         return auth('admin')->user() ?? auth('staff')->user();
     }

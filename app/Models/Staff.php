@@ -22,6 +22,7 @@ class Staff extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'status' => \App\Enums\StaffStatus::class,
         ];
     }
 }
