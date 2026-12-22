@@ -49,7 +49,7 @@ class AdminCreateReservationController extends Controller
         $staff = Staff::find($validated['staff_id']);
 
         if(! $calendarService->isWithinBusinessHours($startAt, $endAt)){
-            return redirect()->route('appointment.index')->with('error', '選択されたメニューは営業時間を超えるため予約できません。');
+            return redirect()->route('admin.calendar.index')->with('error', '選択されたメニューは営業時間を超えるため予約できません。');
         }
 
         try{
@@ -91,7 +91,7 @@ class AdminCreateReservationController extends Controller
         }
         
         return redirect()->route('admin.calendar.index')
-            ->with('success', 'カレンダーに予約を追加しました');
+            ->with('success', 'カレンダーに予約を登録しました');
     }
 
     public function edit(Appointment $appointment){
@@ -117,7 +117,7 @@ class AdminCreateReservationController extends Controller
         $staff = Staff::find($validated['staff_id']);
 
         if(! $calendarService->isWithinBusinessHours($startAt, $endAt)){
-            return redirect()->route('appointment.index')->with('error', '選択されたメニューは営業時間を超えるため予約できません。');
+            return redirect()->route('admin.calendar.index')->with('error', '選択されたメニューは営業時間を超えるため予約できません。');
         }
 
         try{

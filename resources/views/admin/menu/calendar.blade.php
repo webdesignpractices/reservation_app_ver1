@@ -1,6 +1,15 @@
 <x-admin.layout>
     <x-slot:title>予約カレンダー</x-slot:title>
-
+    @session('success')
+        <div>
+            {{ $value }}
+        </div>
+    @endsession
+    @session('error')
+        <div>
+            {{ $value }}
+        </div>
+    @endsession
     <div>       
         <a href="{{route('admin.calendar.index')}}"
             @class(['font-bold' => is_null($selectedStaffId)])>
