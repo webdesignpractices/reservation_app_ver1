@@ -117,20 +117,66 @@ class AdminCreateReservationController extends Controller
             return redirect()->route('appointment.index')->with('error', '選択されたメニューは営業時間を超えるため予約できません。');
         }
 
-        $appointment->update([
-            'user_id' => $validated['user_id'] ?? null,
-            'staff_id' => $validated['staff_id'],
-            'staff_name' => $staff->name ?? null,
-            'guest_name' => $validated['guest_name'] ?? null,
-            'guest_tel' => $validated['guest_tel'] ?? null,
-            'start_at' => $startAt,
-            'end_at' => $endAt,
-            'memo' => $validated['memo'] ?? null,
-        ]);
+        try{
+            DB::transaction(function () use ($validated, $appointment, $startAt, $endAt){
+                $newStaffId = (int)$validated['taff_id'];
+                $oldStaffId = (int)$appointment->staff_id;
+                //oldStaffIdは変更前のスタッフ、newStaffIdは変更後のスタッフ
+                $staffIdsToLock = collect([$oldStaffId, $newStaffId])
+                ->unique()  //同じスタッフのままなら変更なし
+                ->sort()    //ロックするIdを昇順に並べる（同時に変更した場合デッドロックを防ぐ）
+                ->values();
 
-        $appointment->services()->sync($validated['service_ids']);
+                $staff_s = Staff::whereIn('id',$staffIdsToLock)
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
 
+                $staff = $staff_s->get($newStaffId);
+                if(!$staff){
+                    throw ValidationException::withMessages([
+                        'staff_id' => '選択されたスタッフが見つかりません'
+                    ]);
+                }
+
+                $hasOverlap = Appointment::query()
+                            ->where('id', '!=' ,$appointment->id)
+                            ->where('staff_id', $newStaffId)
+                            ->where(function ($query){
+                                $query->whereNull('status')
+                                ->orWhere('status', '!=' , 'cancelled');
+                            })
+                            ->where('start_at' ,'<' ,$endAt)
+                            ->where('end_at' ,'>' ,$startAt)
+                            ->lockForUpdate()
+                            ->exists();
+                if($hasOverlap){
+                    throw ValidationException::withMessages([
+                        'start_at' => '選択された時間帯にはすでに予約が入っています',
+                    ]);
+                }      
+                
+                 $appointment->update([
+                    'user_id' => $validated['user_id'] ?? null,
+                    'staff_name' => $staff->name ?? null,
+                    'guest_name' => $validated['guest_name'] ?? null,
+                    'guest_tel' => $validated['guest_tel'] ?? null,
+                    'start_at' => $startAt,
+                    'end_at' => $endAt,
+                    'memo' => $validated['memo'] ?? null,
+                ]);
+
+            $appointment->services()->sync($validated['service_ids']);
+            });
+        } catch (ValidationException $e){
+            return redirect()
+                    ->route('admin.calendar.index')
+                    ->withErrors($e->errors())
+                    ->withInput();
+
+        }
         return redirect()->route('admin.calendar.index',['appointment' => $appointment]);
-    }
+
+        }
     }
 
