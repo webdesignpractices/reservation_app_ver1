@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Illuminate\Validation\ValidationException;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\DB;
 use App\Enums\StaffStatus;
 use App\Services\CalendarService;
 use App\Http\Requests\Admin\StoreReservationRequest;
@@ -88,7 +90,8 @@ class AdminCreateReservationController extends Controller
                 ->withInput();
         }
         
-        return redirect()->route('admin.calendar.index');
+        return redirect()->route('admin.calendar.index')
+            ->with('success', 'カレンダーに予約を追加しました');
     }
 
     public function edit(Appointment $appointment){
@@ -119,7 +122,7 @@ class AdminCreateReservationController extends Controller
 
         try{
             DB::transaction(function () use ($validated, $appointment, $startAt, $endAt){
-                $newStaffId = (int)$validated['taff_id'];
+                $newStaffId = (int)$validated['staff_id'];
                 $oldStaffId = (int)$appointment->staff_id;
                 //oldStaffIdは変更前のスタッフ、newStaffIdは変更後のスタッフ
                 $staffIdsToLock = collect([$oldStaffId, $newStaffId])
@@ -175,7 +178,8 @@ class AdminCreateReservationController extends Controller
                     ->withInput();
 
         }
-        return redirect()->route('admin.calendar.index',['appointment' => $appointment]);
+        return redirect()->route('admin.calendar.index',['appointment' => $appointment])
+            ->with('success', '予約を更新しました');
 
         }
     }
