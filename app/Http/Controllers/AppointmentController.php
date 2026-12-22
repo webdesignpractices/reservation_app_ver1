@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use App\Enums\StaffStatus;
 use App\Services\BookingAuth;
 use App\Http\Controllers\StaffController;
