@@ -217,11 +217,37 @@ class AppointmentController extends Controller
      * Remove the specified resource from storage.
      */
     public function destroy(Appointment $appointment)
-    {
+    {   //本人確認
+        if((int)$appointment->user_id !== (int) auth()->id()){
+            abort(403);
+        }
 
-        $appointment->update(['status' => 'cancelled']);
+        try{
+            DB::transaction(function () use ($appointment){
+                //対象予約行を排他ロックして最新状態を取り直す
+                $lockedAppointment = Appointment::whereKey($appointment->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-        return redirect()->route('user.mypage');
+                if($lockedAppointment->status === 'cancelled'){
+                    throw ValidationException::withMessages([
+                        'appointment' => 'この予約はすでにキャンセルされています',
+                    ]);
+                }
+
+                $lockedAppointment->update([
+                    'status' => 'cancelled',
+                ]);
+            });
+        } catch (ValidationException $e){
+            return redirect()
+                ->route('user.mypage')
+                ->withErrors($e->errors());
+        }
+
+        return redirect()
+            ->route('user.mypage')
+            ->with('success', '予約をキャンセルしました');
     }
     
 }
