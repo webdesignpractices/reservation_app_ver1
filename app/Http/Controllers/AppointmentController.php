@@ -36,10 +36,15 @@ class AppointmentController extends Controller
 
         $skeleton = $calendarService->getCalendarSkeleton($request);
         $sessionData = $calendarService->getConditionsFromSession();
-        $calendarData = $calendarService->getReservedData($isStaffOrAdmin,$sessionData['selectedStaffId']);
 
-
-        
+        $staffId = $request->filled('staff_id')
+            ?$request->integer('staff_id')
+            :$sessionData['selectedStaffId'];
+        $calendarData = $calendarService->getReservedData($isStaffOrAdmin,$staffId);
+        //$staffIdがあればそのスタッフのモデル（Staff）をDBから取得し、なければnullを入れる
+        $selectedStaff = $staffId
+            ? Staff::find($staffId)
+            : null;
 
         return view('appointments.index',[
             'timeLists' => $skeleton['timeLists'],
@@ -48,7 +53,7 @@ class AppointmentController extends Controller
             'nextWeek' => $skeleton['nextWeek'],
             'isStaffOrAdmin' => $skeleton['isStaffOrAdmin'],
             'selectedServices' => $sessionData['selectedServices'],
-            'selectedStaff' => $sessionData['selectedStaff'],  
+            'selectedStaff' => $sessionData['selectedStaff'], 
             'calendarData' => $calendarData,     
             ]);
 
