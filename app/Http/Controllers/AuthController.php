@@ -53,15 +53,5 @@ class AuthController extends Controller
         }
     
 
-    public function destroy(Request $request){
-
-        $user = Auth::user();
-        $appointment = $user->appointmens;
-        $appointment->delete;
-
-
-        return redirect()->route('user.mypage');
-    }
-
 
 }
