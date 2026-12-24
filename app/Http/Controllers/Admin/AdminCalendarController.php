@@ -39,7 +39,6 @@ class AdminCalendarController extends Controller
 
         $staff_s = Staff::where('status',StaffStatus::Active)->get();
 
-
         return view('admin.menu.calendar',[
             'timeLists' => $skeleton['timeLists'],
             'days' => $skeleton['days'],
