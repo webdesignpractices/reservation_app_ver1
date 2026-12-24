@@ -77,21 +77,21 @@
                                         <br>{{ $appointment->memo ?? '備考なし'}}</span>
                             </div>
                         </div>
+                        @elseif($status === '✕')
+                        <div>
+                            <span>✕</span>
+                        </div>
+                        @elseif($status === '過去')
+                        <div class="tooltip-container">
+                            <a class="pastOrdayoff" href="{{route('admin.create.reservation',['date' => $day->format('Y-m-d'), 'time' => $timeList])}}">■</a>
+                            <span class="tooltip-text">{{$day->isoFormat('YYYY年MM月DD日')}}<br>開始:{{$timeList}}</span>
+                        </div>
+
                         @elseif($status === '〇')
                         <div class="tooltip-container">   
                                 <a href="{{route('admin.create.reservation',['date' => $day->format('Y-m-d'), 'time' => $timeList])}}">〇</a>
                                 <span class="tooltip-text">{{$day->isoFormat('YYYY年MM月DD日')}}<br>開始:{{$timeList}}</span>
-                        </div>                        
-                        @elseif($status === '過去')
-                                <div class="tooltip-container">
-                                    <a class="pastOrdayoff" href="{{route('admin.create.reservation',['date' => $day->format('Y-m-d'), 'time' => $timeList])}}">■</a>
-                                    <span class="tooltip-text">{{$day->isoFormat('YYYY年MM月DD日')}}<br>開始:{{$timeList}}</span>
-                                </div>
-                        @else
-                                <div>
-                                    <span>✕</span>
-                                </div>                        
-                                    
+                        </div>             
                         @endif
 
                         
