@@ -26,7 +26,6 @@
         <button type="submit">このメニューで予約を開始する</button>
         </div>
         </form>
-            <a href="{{route('menu.staff.index')}}" class="nextStaff">スタイリストを見る</a>
             <div  class="back_button">
             <a href="{{route('home')}}">ホームへ戻る</a>
             </div>
