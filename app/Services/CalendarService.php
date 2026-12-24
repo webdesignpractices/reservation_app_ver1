@@ -174,15 +174,12 @@ private const SLOT_MINUTES = 30;
             
 
 
-                if($existingAppointment){
+                if($existingAppointment || !$isWithinBusinessHours){
                     $status = '✕';
                     $isAvailable = false;
                 }elseif($slotStart->isPast()){
                     $status = '過去';
-                    $isAvailable = false;
-                }elseif(!$isWithinBusinessHours){
-                    $status = '✕';
-                    $isAvailable = false;    
+                    $isAvailable = true;
                 }else{
                     $status = '〇';
                     $isAvailable = true;
@@ -231,7 +228,7 @@ private const SLOT_MINUTES = 30;
 
             foreach($staff_s as $staff){
                 $slot = $allStaffCalendars[$staff->id][$datekey][$timeList] ?? null;
-                if($slot && ($slot['status'] ?? null) === '〇'){
+                if($slot && ($slot['isAvailable'] ?? false) === true){
                     $hasAvailableStaff = true;
                     $availableStaffIds[] = $staff->id;
                 }
@@ -245,20 +242,17 @@ private const SLOT_MINUTES = 30;
             $hasAppointment = $matchedAppointments->isNotEmpty();
             $representativeAppointment = $matchedAppointments->first();
 
-                if($slotStart->isPast()){
-                    $status = '過去';
+                if(empty($availableStaffIds)){
+                    $status = '✕';
                     $isAvailable = false;
                     
-                }elseif(empty($availableStaffIds)){
-                    $status = '✕';
+                }elseif($slotStart->isPast()){
+                    $status = '過去';
                     $isAvailable = false;
                                         
-                }elseif($hasAvailableStaff){
+                }else{
                     $status = '〇';
                     $isAvailable = true;
-                }else{
-                    $status = '✕';
-                    $isAvailable = false;
                 }
             
             $combinedData[$datekey][$timeList] = [
