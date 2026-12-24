@@ -9,6 +9,9 @@
     <header class = "header">
         <div class="logo">
             <a href="{{route('home')}}">Hair Salon</a>
+            @auth
+            <p>こんにちは{{ auth()->user()->name}}さん</p>
+            @endauth
         </div>
         <nav class="nav">
             <ul>
