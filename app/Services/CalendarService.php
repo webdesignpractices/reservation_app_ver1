@@ -217,17 +217,17 @@ private const SLOT_MINUTES = 30;
             );
         }
         foreach($days as $day){
-            $datekey = $day->format('Y-m-d');
+            $dateKey = $day->format('Y-m-d');
 
             foreach($timeLists as $timeList){
-                $slotStart = Carbon::parse($datekey .' '. $timeList);
+                $slotStart = Carbon::parse($dateKey .' '. $timeList);
                 $slotEnd = $slotStart->copy()->addMinutes(self::SLOT_MINUTES);
 
                 $hasAvailableStaff = false;
                 $availableStaffIds = [];
 
             foreach($staff_s as $staff){
-                $slot = $allStaffCalendars[$staff->id][$datekey][$timeList] ?? null;
+                $slot = $allStaffCalendars[$staff->id][$dateKey][$timeList] ?? null;
                 if($slot && ($slot['isAvailable'] ?? false) === true){
                     $hasAvailableStaff = true;
                     $availableStaffIds[] = $staff->id;
@@ -255,7 +255,7 @@ private const SLOT_MINUTES = 30;
                     $isAvailable = true;
                 }
             
-            $combinedData[$datekey][$timeList] = [
+            $combinedData[$dateKey][$timeList] = [
                 'slotStart' => $slotStart,
                 'slotEnd' => $slotEnd,
                 'status' => $status,
