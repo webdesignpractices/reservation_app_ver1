@@ -3,7 +3,8 @@
 
         @if(session('error'))
         <p class = error>{{session('error')}}</p>
-        @endif        
+        @endif  
+     
         <h2>選ばれているメニュー↓</h2>
         @if(session('selected.service_ids'))
             @foreach($selectedServices as $service)
@@ -32,7 +33,6 @@
         @else
         <p>スタイリストが未選択です</p>
         @endif
-        
 
         <div class="navigation">
             @if($prevWeek !== null)
