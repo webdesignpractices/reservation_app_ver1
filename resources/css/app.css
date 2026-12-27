@@ -73,6 +73,10 @@ button {
     border: 1px solid black;
     margin: 10px;
 }
+.cancelled {
+    border: 1px solid black;
+    margin: 10px;
+}
 .error {
     color :red;
 }
