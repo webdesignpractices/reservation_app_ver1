@@ -230,7 +230,7 @@ class AppointmentController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Appointment $appointment)
+    public function cancel(Appointment $appointment)
     {   //本人確認
         if((int)$appointment->user_id !== (int) auth()->id()){
             abort(403);

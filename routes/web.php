@@ -32,7 +32,9 @@ Route::get('/customer/appoint', [AppointmentController::class,'index'])->name('a
 Route::post('/customer/datetime/post', [AppointmentController::class,'postDateTime'])->name('appointments.index.session');
 
 //ユーザーログイン状態での予約キャンセル実行
-Route::delete('/customer/appoint/{appointment}/cancel',[AppointmentController::class,'destroy'])->name('appointments.cancel');
+Route::put('/customer/appoint/{appointment}/cancel',[AppointmentController::class,'cancel'])->name('appointments.cancel');
+//ユーザーログイン状態でのキャンセル済み予約画面遷移
+Route::get('/customer/appoint/cancel/index',[AuthController::class, 'cancelledReservation'])->name('appointments.cancel.index');
 
 
 //一般ユーザー登録画面へ
