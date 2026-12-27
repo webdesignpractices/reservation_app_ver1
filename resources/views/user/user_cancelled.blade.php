@@ -25,7 +25,9 @@
                     </span>
                 </div>
                 <div>
-                    <p>キャンセルした日時</p>
+                    <p>キャンセルした日時：
+                        {{ $appointment->cancelled_at?->isoFormat('YYYY年MM月DD日 HH:mm') ?? 'データなし'}}
+                    </p>
                 </div>
 
             </li>
