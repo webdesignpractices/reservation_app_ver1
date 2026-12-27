@@ -2,8 +2,8 @@
     <x-slot:title>マイページ</x-slot:title>
         <h1>↓予約一覧↓</h1>
         <ul>
-            @forelse($user->appointments ?? [] as $appointment)
-            <li class = reserved>
+            @forelse($appointments ?? [] as $appointment)
+            <li class="reserved">
                 
                 @foreach($appointment->services as $service)
                 <div>
@@ -26,7 +26,7 @@
                 <div>
                     <form action="{{route('appointments.cancel', $appointment)}}" method="post">
                         @csrf
-                        @method('DELETE')
+                        @method('PUT')
                     <button type = "submit">この予約をキャンセルする</button>
                     
                 </form>
@@ -34,10 +34,15 @@
             </li>
              @empty
              <li>
-             <p>予約がありません<p>
+             <p>予約がありません</p>
             </li>   
              @endforelse      
         </ul>
-        <a href="{{route('home')}}" class="backHome">ホームへ</a>
+        <div>
+            <a href="{{route('appointments.cancel.index')}}">キャンセルした予約を見る</a>
+        </div>
+        <div>
+            <a href="{{route('home')}}" class="backHome">ホームへ</a>
+        </div>
 
 </x-layout>

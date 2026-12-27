@@ -32,6 +32,12 @@ class AuthController extends Controller
             ->withInput();
     }
 
+    public function headerName(){
+       $user = Auth::user();
+
+       return view('components.layout',['user' => $user]);
+    }
+
 
     public function logout(Request $request){
 
@@ -44,8 +50,16 @@ class AuthController extends Controller
 
     public function mypage(){
         $user = Auth::user();
-        $appointments = $user->appointments;
-        return view('user.mypage',['user'=>$user,'appointments'=>$appointments]);
+        
+        $appointments = $user->appointments()->where('status','confirmed')->get();
+        return view('user.mypage',['appointments' => $appointments]);
+    }
+
+    public function cancelledReservation(){
+        $user = Auth::user();
+        $appointments = $user->appointments()->where('status', 'cancelled')->get();
+
+        return view('user.user_cancelled',['appointments' => $appointments]);
     }
 
     public function backHome(Request $request){
