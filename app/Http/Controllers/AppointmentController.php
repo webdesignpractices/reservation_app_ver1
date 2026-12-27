@@ -251,6 +251,7 @@ class AppointmentController extends Controller
 
                 $lockedAppointment->update([
                     'status' => 'cancelled',
+                    'cancelled_at' => now(),
                 ]);
             });
         } catch (ValidationException $e){
