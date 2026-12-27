@@ -20,6 +20,7 @@ class Appointment extends Model
         'end_at',
         'memo',
         'status',
+        'cancelled_at',
     ];
     //$appointment->user
     public function user(){
@@ -36,6 +37,7 @@ class Appointment extends Model
     protected $casts = [
         'start_at' => 'datetime',
         'end_at' => 'datetime',
+        'cancelled_at' => 'datetime',
         ];
 
 
