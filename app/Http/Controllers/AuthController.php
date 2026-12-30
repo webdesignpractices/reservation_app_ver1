@@ -47,7 +47,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home');
+        return Flash::success(redirect()->route('home') , 'ログアウトしました');
     }
 
     public function mypage(){
