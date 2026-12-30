@@ -1,5 +1,6 @@
 <x-layout> 
     <x-slot:title>ログイン</x-slot:title>
+       
         <form action="{{route('user.login.act')}}" method="post">  
             @csrf   
             @if(session('login_message'))   
