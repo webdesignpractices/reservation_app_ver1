@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 use Tests\TestCase;
+use App\Support\Flash;
 use App\Models\Appointment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,8 +26,9 @@ class AuthController extends Controller
 
             if(Auth::attempt($credentials)){
                 $request->session()->regenerate();
-                return redirect()->intended(route('user.mypage'));
+                return Flash::success(redirect()->intended(route('user.mypage')) , 'ログインしました');
             }
+            
             return back()
             ->withErrors(['login_error' => 'メールアドレスかパスワードが違います'])
             ->withInput();
