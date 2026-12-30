@@ -1,5 +1,6 @@
 <x-layout>
     <x-slot:title>マイページ</x-slot:title>
+    <x-flash-toast :toast="session('toast')" />
         <h1>↓予約一覧↓</h1>
         <ul>
             @forelse($appointments ?? [] as $appointment)
