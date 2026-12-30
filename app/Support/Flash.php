@@ -12,7 +12,7 @@ class Flash
     {
         return $response
                 ->with('toast', (new FlashMessage($type, $message, $durationMs))
-                ->toSessioninArray());
+                ->toSessionArray());
     }
 
     public static function success(RedirectResponse $response, string $message): RedirectResponse
