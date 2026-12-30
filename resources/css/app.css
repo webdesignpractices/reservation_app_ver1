@@ -137,3 +137,55 @@ textarea {
 .member-result-item:hover {
     background-color: #f3f4f6;
 }
+
+/*フラッシュメッセージ*/
+.flash-toast {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: min(420px, calc(100vw - 32px));
+    padding: 12px 16px;
+    border-radius: 8px;
+    color: #fff;
+    background: #1f2937;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+
+    /* 初期状態：右へずらして透明 */
+    opacity: 0;
+    transform: translateX(48px);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    pointer-events: none;
+}
+
+.flash-toast.is-visible {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+}
+
+.flash-toast.is-hiding {
+    opacity: 0;
+    transform: translateX(24px);
+}
+
+.flash-toast--success { background: #15803d; }
+.flash-toast--error   { background: #b91c1c; }
+.flash-toast--info    { background: #1d4ed8; }
+
+.flash-toast__close {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.85;
+}
+
+.flash-toast__close:hover {
+    opacity: 1;
+}
