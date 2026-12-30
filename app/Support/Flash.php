@@ -11,7 +11,7 @@ class Flash
     public static function send(RedirectResponse $response, ToastType $type, string $message, int $durationMs = 4000): RedirectResponse
     {
         return $response
-                ->with('toast', (new FlasMessage($type, $message, $durationMs))
+                ->with('toast', (new FlashMessage($type, $message, $durationMs))
                 ->toSessioninArray());
     }
 
