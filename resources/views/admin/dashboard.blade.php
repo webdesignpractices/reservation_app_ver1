@@ -1,8 +1,16 @@
 <x-admin.layout>
     <x-slot:title>TOP</x-slot:title>
-
-
-
+    <main>
+        <section aria-labelledby="hero-heading">
+            <h1 id="hero-heading">キャッチコピー</h1>
+            <p>サブコピー</p>
+            <img 
+                class="hero-image"
+                src="{{ $heroUrl }}"
+                alt="{{ $setting?->hero_image_alt ?? 'メインビジュアル' }}"
+                fetchpriority="high"
+            >
+    </main>
         <div class="main">
             <div class="nav_menus">
                 <ul>
