@@ -35,11 +35,8 @@
         </nav> 
     </header>
 
-    <div class="container">
-        <div class="main">
+    <div class="container">        
             {{ $slot }}
-        </div>
-
     </div>
 </body>
 </html>   
