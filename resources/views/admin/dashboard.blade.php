@@ -4,6 +4,11 @@
         <section aria-labelledby="hero-heading">
             <h1 id="hero-heading">キャッチコピー</h1>
             <p>サブコピー</p>
+            @php
+                $heroUrl = $setting?->hero_image_path
+                    ? \Illuminate\Support\Facades\Storage::url($setting->hero_image_path)
+                    : asset('images/default-hero.jpg');
+            @endphp
             <img 
                 class="hero-image"
                 src="{{ $heroUrl }}"
