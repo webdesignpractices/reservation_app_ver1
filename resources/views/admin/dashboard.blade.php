@@ -5,8 +5,9 @@
             <h1 id="hero-heading">キャッチコピー</h1>
             <p>サブコピー</p>
             @php
-                $heroUrl = $setting?->hero_image_path
-                    ? \Illuminate\Support\Facades\Storage::url($setting->hero_image_path)
+                $heroBanner = $banners->first() ?? null;
+                $heroUrl = $heroBanner?->hero_image_path
+                    ? \Illuminate\Support\Facades\Storage::url($heroBanner->hero_image_path)
                     : asset('images/default-hero.jpg');
             @endphp
             <img 
